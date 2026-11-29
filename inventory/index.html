@@ -28,6 +28,8 @@
   // 모드: 'frame' = 이 창 안에 띄움(주소창 없음) / 'go' = 재고관리 주소로 바로 넘어감
   var MODE = 'frame';
   document.getElementById('direct').href = APP_URL;
+  // 총괄 11/29: 재고관리 화면(BKProduct 2026-11-29.1)과 신호 주고받기 — 「hello」에 「launcher」로 답하고, 「reload」면 이 페이지를 새로고침(설치 앱 밖으로 안 나감)
+  window.addEventListener('message', function(e){ try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; } if (e.data && e.data.bk === 'hello') e.source.postMessage({ bk: 'launcher' }, '*'); if (e.data && e.data.bk === 'reload') location.reload(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
   var standalone = window.matchMedia('(display-mode: standalone)').matches;
   var deferred = null;
