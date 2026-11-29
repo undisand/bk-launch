@@ -86,6 +86,9 @@
     show('sInApp');
     if (/KAKAOTALK/i.test(ua)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HERE);
     else if (isAndroid) location.href = 'intent://' + HERE.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  } else if (!isAndroid && !isIOS) {
+    // 11/29 PC: 설치 안내 없이 재고관리로 바로
+    location.replace(APP_URL);
   } else if (isIOS) {
     show('sIOS');
   } else {
