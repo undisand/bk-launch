@@ -5,45 +5,99 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BK그룹 재고관리</title>
 <meta name="theme-color" content="#0E6B55">
+<meta property="og:title" content="BK그룹 재고관리 앱 설치">
+<meta property="og:description" content="누르고 「앱 설치」 한 번이면 바탕화면에 생깁니다">
+<meta property="og:image" content="https://undisand.github.io/bk-launch/inventory/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-  html, body { margin:0; height:100%; background:#0E6B55; font-family:system-ui, sans-serif; }
-  #app { position:fixed; inset:0; width:100%; height:100%; border:0; background:#fff; }
-  #wait { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:#fff; }
-  #wait img { width:96px; height:96px; }
-  #wait a { color:#fff; font-size:14px; opacity:.85; }
-  #install { display:none; margin-top:6px; background:#fff; color:#0E6B55; border:0; border-radius:10px; padding:10px 18px; font-size:15px; font-weight:700; }
+  html, body { margin:0; height:100%; background:#0E6B55; font-family:system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif; color:#fff; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0; background:#fff; display:none; }
+  .scr { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; box-sizing:border-box; }
+  .scr.on { display:flex; }
+  .scr img.ic { width:112px; height:112px; }
+  h1 { font-size:22px; margin:4px 0 0; } p { margin:0; font-size:15px; line-height:1.55; opacity:.92; }
+  .big { margin-top:8px; background:#fff; color:#0E6B55; border:0; border-radius:14px; padding:16px 34px; font-size:18px; font-weight:800; min-width:220px; }
+  .big:disabled { opacity:.55; }
+  .steps { background:rgba(255,255,255,.12); border-radius:14px; padding:14px 16px; text-align:left; font-size:15px; line-height:1.7; max-width:340px; }
+  .steps b { color:#FFE7A8; }
+  .small { font-size:13px; opacity:.8; } .small a { color:#fff; }
+  .ok { font-size:44px; line-height:1; }
 </style>
 </head>
 <body>
-<div id="wait"><img src="icon-192.png" alt=""><div>재고관리 여는 중…</div>
-  <button id="install">앱으로 설치</button>
-  <a id="direct" href="#">화면이 안 나오면 여기를 누르세요</a></div>
-<iframe id="app" title="재고관리" allow="clipboard-read; clipboard-write" style="visibility:hidden"></iframe>
+<!-- 설치 화면 -->
+<div class="scr" id="sInstall">
+  <img class="ic" src="icon-192.png" alt="">
+  <h1>BK그룹 재고관리</h1>
+  <p>바탕화면에 앱으로 설치하면<br>아이콘 한 번에 바로 열립니다</p>
+  <button class="big" id="btnInstall" disabled>준비 중…</button>
+  <div class="steps" id="manual" style="display:none">설치 단추가 안 되면<br>① 크롬 오른쪽 위 <b>⋮</b> 누르기<br>② <b>「앱 설치」</b>(또는 「홈 화면에 추가」 → 「설치」)</div>
+  <div class="small"><a href="#" id="justOpen">설치 없이 그냥 열기</a></div>
+</div>
+<!-- 아이폰 -->
+<div class="scr" id="sIOS">
+  <img class="ic" src="icon-192.png" alt="">
+  <h1>아이폰 설치 방법</h1>
+  <div class="steps">① 화면 아래 <b>공유 단추</b>(네모에 ↑) 누르기<br>② <b>「홈 화면에 추가」</b> 누르기<br>③ 오른쪽 위 <b>「추가」</b></div>
+  <p class="small">사파리에서만 됩니다. 크롬이면 주소를 복사해 사파리에서 열어 주세요.</p>
+  <div class="small"><a href="#" class="justOpen">설치 없이 그냥 열기</a></div>
+</div>
+<!-- 설치 끝 / 이미 설치 -->
+<div class="scr" id="sDone">
+  <div class="ok">✓</div>
+  <h1 id="doneT">설치 완료!</h1>
+  <p>바탕화면의 <b>상자 아이콘</b>으로 여세요.<br>이 창은 닫아도 됩니다.</p>
+  <div class="small"><a href="#" class="justOpen">여기서 바로 열기</a></div>
+</div>
+<!-- 다른 앱 안(카톡 등)에서 열림 -->
+<div class="scr" id="sInApp">
+  <img class="ic" src="icon-192.png" alt="">
+  <h1>크롬으로 여는 중…</h1>
+  <div class="steps">안 넘어가면<br>오른쪽 위 <b>⋮</b> 또는 <b>…</b> → <b>「다른 브라우저로 열기」</b>(아이폰은 「Safari로 열기」)</div>
+</div>
+<!-- 설치 앱 안: 재고관리 화면 -->
+<div class="scr" id="sWait"><img class="ic" src="icon-192.png" alt=""><p>재고관리 여는 중…</p></div>
+<iframe id="app" title="재고관리" allow="clipboard-read; clipboard-write"></iframe>
 <script>
   // 재고관리 웹앱 주소(배포 주소 /exec). 바뀌면 이 줄만 고친다.
   var APP_URL = 'https://script.google.com/macros/s/AKfycby5_-vm1hNmvkcNyeYCffIQD3KtTYhoiDzrtecK6JKviFQzX7c8HOXKVCkt6I-dbZDGgQ/exec';
-  // 모드: 'frame' = 이 창 안에 띄움(주소창 없음) / 'go' = 재고관리 주소로 바로 넘어감
-  var MODE = 'frame';
-  document.getElementById('direct').href = APP_URL;
+  var HERE = 'https://undisand.github.io/bk-launch/inventory/';
   // 총괄 11/29: 재고관리 화면(BKProduct 2026-11-29.1)과 신호 주고받기 — 「hello」에 「launcher」로 답하고, 「reload」면 이 페이지를 새로고침(설치 앱 밖으로 안 나감)
   window.addEventListener('message', function(e){ try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) return; } catch (x) { return; } if (e.data && e.data.bk === 'hello') e.source.postMessage({ bk: 'launcher' }, '*'); if (e.data && e.data.bk === 'reload') location.reload(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
-  var standalone = window.matchMedia('(display-mode: standalone)').matches;
-  var deferred = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); deferred = e;
-    if (!standalone) document.getElementById('install').style.display = 'inline-block';
-  });
-  document.getElementById('install').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; this.style.display = 'none'; } };
-  if (MODE === 'go') { location.replace(APP_URL); }
-  else {
+
+  var ua = navigator.userAgent, isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var inApp = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  function show(id){ Array.prototype.forEach.call(document.querySelectorAll('.scr'), function(s){ s.classList.toggle('on', s.id === id); }); }
+  function openApp(){ location.href = APP_URL; }
+  Array.prototype.forEach.call(document.querySelectorAll('#justOpen, .justOpen'), function(a){ a.onclick = function(e){ e.preventDefault(); openApp(); }; });
+
+  if (standalone) {
+    // 설치 앱으로 열렸을 때: 주소창 없이 재고관리 화면을 띄움
+    show('sWait');
     var f = document.getElementById('app');
-    f.onload = function () { f.style.visibility = 'visible'; document.getElementById('wait').style.display = 'none'; };
-    // 설치 전(크롬 탭)에는 설치 단추를 볼 수 있게 잠깐 기다렸다가 띄움
-    setTimeout(function () { f.src = APP_URL; }, standalone ? 0 : 1500);
+    f.onload = function () { f.style.display = 'block'; show(''); };
+    f.src = APP_URL;
+  } else if (inApp) {
+    // 카톡·네이버·인스타 안 브라우저 → 외부 브라우저로
+    show('sInApp');
+    if (/KAKAOTALK/i.test(ua)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HERE);
+    else if (isAndroid) location.href = 'intent://' + HERE.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+  } else if (isIOS) {
+    show('sIOS');
+  } else {
+    show('sInstall');
+    var btn = document.getElementById('btnInstall'), deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; btn.disabled = false; btn.textContent = '앱 설치'; document.getElementById('manual').style.display = 'none'; });
+    btn.onclick = function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function (r) { if (r && r.outcome === 'accepted') { document.getElementById('doneT').textContent = '설치 완료!'; show('sDone'); } }); deferred = null; };
+    window.addEventListener('appinstalled', function () { document.getElementById('doneT').textContent = '설치 완료!'; show('sDone'); });
+    // 이미 설치된 폰이면 안내
+    if (navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(function (list) { if (list && list.length) { document.getElementById('doneT').textContent = '이미 설치되어 있어요'; show('sDone'); } }).catch(function(){});
+    // 설치 창이 안 오는 브라우저(삼성 인터넷 등)·이미 설치 → 손으로 하는 방법
+    setTimeout(function () { if (!deferred && btn.disabled) { btn.textContent = '앱 설치'; btn.disabled = false; btn.onclick = function(){ document.getElementById('manual').style.display = 'block'; }; document.getElementById('manual').style.display = 'block'; } }, 3000);
   }
 </script>
 </body>
