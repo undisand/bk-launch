@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BK그룹 재고관리</title>
+<meta name="theme-color" content="#0E6B55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { margin:0; height:100%; background:#0E6B55; font-family:system-ui, sans-serif; }
+  #app { position:fixed; inset:0; width:100%; height:100%; border:0; background:#fff; }
+  #wait { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:#fff; }
+  #wait img { width:96px; height:96px; }
+  #wait a { color:#fff; font-size:14px; opacity:.85; }
+  #install { display:none; margin-top:6px; background:#fff; color:#0E6B55; border:0; border-radius:10px; padding:10px 18px; font-size:15px; font-weight:700; }
+</style>
+</head>
+<body>
+<div id="wait"><img src="icon-192.png" alt=""><div>재고관리 여는 중…</div>
+  <button id="install">앱으로 설치</button>
+  <a id="direct" href="#">화면이 안 나오면 여기를 누르세요</a></div>
+<iframe id="app" title="재고관리" allow="clipboard-read; clipboard-write" style="visibility:hidden"></iframe>
+<script>
+  // 재고관리 웹앱 주소(배포 주소 /exec). 바뀌면 이 줄만 고친다.
+  var APP_URL = 'https://script.google.com/macros/s/AKfycby5_-vm1hNmvkcNyeYCffIQD3KtTYhoiDzrtecK6JKviFQzX7c8HOXKVCkt6I-dbZDGgQ/exec';
+  // 모드: 'frame' = 이 창 안에 띄움(주소창 없음) / 'go' = 재고관리 주소로 바로 넘어감
+  var MODE = 'frame';
+  document.getElementById('direct').href = APP_URL;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+  var standalone = window.matchMedia('(display-mode: standalone)').matches;
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (!standalone) document.getElementById('install').style.display = 'inline-block';
+  });
+  document.getElementById('install').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; this.style.display = 'none'; } };
+  if (MODE === 'go') { location.replace(APP_URL); }
+  else {
+    var f = document.getElementById('app');
+    f.onload = function () { f.style.visibility = 'visible'; document.getElementById('wait').style.display = 'none'; };
+    // 설치 전(크롬 탭)에는 설치 단추를 볼 수 있게 잠깐 기다렸다가 띄움
+    setTimeout(function () { f.src = APP_URL; }, standalone ? 0 : 1500);
+  }
+</script>
+</body>
+</html>
